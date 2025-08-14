@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>For My Girl ❤️</title>
+<style>
+  :root{
+    --pink:#ffe6f0;
+    --pink-2:#ffd3e6;
+    --glass:rgba(255,255,255,.55);
+    --glass-strong:rgba(255,255,255,.75);
+    --shadow:0 15px 40px rgba(0,0,0,.15);
+    --btn:rgba(255,182,193,.8);
+    --btn-hover:rgba(255,182,193,1);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    background:
+      radial-gradient(60% 60% at 30% 20%, #fff7fb 0%, transparent 70%),
+      radial-gradient(50% 70% at 80% 0%, #fff0f7 0%, transparent 70%),
+      linear-gradient(180deg, var(--pink), var(--pink-2));
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+
+  /* floating teddy emojis in the background */
+  .teddies{
+    position:fixed; inset:0; pointer-events:none; overflow:hidden;
+  }
+  .teddy{
+    position:absolute; font-size:40px; opacity:.25;
+    animation: float 12s ease-in-out infinite;
+    filter: drop-shadow(0 6px 6px rgba(0,0,0,.12));
+  }
+  @keyframes float{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); }
+    50%{ transform: translateY(-18px) translateX(6px) rotate(6deg); }
+    100%{ transform: translateY(0) translateX(0) rotate(0deg); }
+  }
+
+  /* center glass card */
+  .card{
+    position:relative;
+    width:min(92vw, 560px);
+    padding:28px 22px 24px;
+    border-radius:24px;
+    background: var(--glass);
+    backdrop-filter: blur(8px);
+    box-shadow: var(--shadow);
+    text-align:center;
+    animation: fadeIn .5s ease both, pop .6s cubic-bezier(.2,.9,.25,1.3) both;
+  }
+  .title{
+    margin:8px 12px 18px;
+    font-weight:800;
+    font-size: clamp(26px, 4vw, 36px);
+    line-height:1.15;
+    color:#5b2241;
+    text-shadow: 0 2px 0 #ffffff66;
+  }
+  .btns{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+  button{
+    appearance:none; border:0; cursor:pointer;
+    padding:12px 18px; border-radius:18px;
+    background:var(--btn);
+    font-weight:700; font-size:16px;
+    box-shadow: 0 8px 20px rgba(255,105,180,.3);
+    transition: transform .12s ease, background .12s ease;
+    backdrop-filter: blur(3px);
+  }
+  button:hover{ transform: translateY(-2px) scale(1.03); background:var(--btn-hover); }
+  button:active{ transform: translateY(0) scale(.98); }
+
+  /* confetti / party poppers */
+  .fx{ position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+  .popper{ position:absolute; font-size:30px; animation: pop 1.6s ease-out forwards; }
+  @keyframes pop{
+    0%{ transform: translateY(0) rotate(0); opacity:1 }
+    100%{ transform: translateY(-260px) rotate(720deg); opacity:0 }
+  }
+
+  /* rain mode */
+  .rainy{
+    background:
+      radial-gradient(60% 60% at 30% 20%, #f5f7ff 0%, transparent 70%),
+      radial-gradient(50% 70% at 80% 0%, #eef3ff 0%, transparent 70%),
+      linear-gradient(180deg, #cfe3ff, #b8d2ff);
+  }
+  .rain{
+    position:fixed; inset:0; pointer-events:none; overflow:hidden;
+  }
+  .drop{
+    position:absolute; width:2px; height:18px; background:rgba(255,255,255,.9);
+    animation: fall linear infinite;
+    border-radius:1px;
+    box-shadow:0 0 6px rgba(255,255,255,.6);
+  }
+  @keyframes fall{
+    0%{ transform: translateY(-110%); opacity: .9 }
+    100%{ transform: translateY(110%); opacity: 0.9 }
+  }
+
+  /* crying teddy sticker */
+  .sticker{
+    position: absolute;
+    left: 18px; bottom: 18px;
+    font-size: 64px; opacity:.85;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,.25));
+    transform: rotate(-8deg);
+    display:none;
+  }
+  .show-sticker .sticker{ display:block; }
+
+  /* entrance animations */
+  @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+  @keyframes pop{ from{ transform: scale(.98); } to{ transform: scale(1);} }
+
+  /* small print */
+  .note{ margin-top:10px; font-size:12px; opacity:.7 }
+
+</style>
+</head>
+<body>
+
+  <!-- floating background teddy bears -->
+  <div class="teddies" id="teddies"></div>
+
+  <!-- effects layers -->
+  <div class="fx" id="fx"></div>
+  <div class="rain" id="rain"></div>
+
+  <!-- crying teddy sticker (only on sad scene) -->
+  <div class="sticker" id="sticker">🧸💧</div>
+
+  <!-- glass card -->
+  <main class="card" id="card">
+    <h1 class="title" id="title">Do you love me? 🥰</h1>
+    <div class="btns" id="btns">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+    <div class="note" id="note"></div>
+  </main>
+
+<script>
+  const title = document.getElementById('title');
+  const btns = document.getElementById('btns');
+  const fxLayer = document.getElementById('fx');
+  const teddies = document.getElementById('teddies');
+  const rainLayer = document.getElementById('rain');
+  const sticker = document.getElementById('sticker');
+  const note = document.getElementById('note');
+  const body = document.body;
+
+  let noCount = 0;
+
+  function setButtons(config){
+    btns.innerHTML = '';
+    config.forEach(({label, fn})=>{
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.addEventListener('click', fn);
+      btns.appendChild(b);
+    });
+  }
+
+  /* Scenes */
+  function sceneStart(){
+    body.classList.remove('rainy','show-sticker');
+    title.textContent = 'Do you love me? 🥰';
+    setButtons([
+      {label:'Yes', fn: sceneYay},
+      {label:'No',  fn: sceneBeg}
+    ]);
+    note.textContent = '';
+  }
+
+  function sceneYay(){
+    title.textContent = 'Yayaaa!! 🎉';
+    setButtons([]);
+    spawnPoppers();
+    note.textContent = 'Hehe, best answer! 💖';
+  }
+
+  function sceneBeg(){
+    noCount++;
+    if (noCount <= 5){
+      title.textContent = 'Pls maan jao na?? 🥺';
+      setButtons([
+        {label:'Okayy', fn: sceneYay},
+        {label:'No',    fn: sceneBeg}
+      ]);
+      note.textContent = `Attempt ${noCount}/5`;
+    } else {
+      sceneSad();
+    }
+  }
+
+  function sceneSad(){
+    body.classList.add('rainy','show-sticker');
+    title.textContent = 'i gucchi gucchi aur dukhi 😭';
+    setButtons([
+      {label:'Retry again!', fn: ()=>{ noCount=0; clearRain(); sceneStart(); }},
+      {label:'sou saal ki katti !', fn: ()=>{
+        title.textContent = 'Okay… katti 😢';
+        setButtons([{label:'Take it back? 🥺', fn: ()=>{ noCount=0; clearRain(); sceneStart(); }}]);
+      }}
+    ]);
+    makeItRain();
+  }
+
+  /* Party poppers from both corners */
+  function spawnPoppers(){
+    fxLayer.innerHTML = '';
+    const total = 28;
+    for (let i=0;i<total;i++){
+      const el = document.createElement('div');
+      el.className = 'popper';
+      el.textContent = '🎉';
+      const fromLeft = i % 2 === 0;
+      el.style.left = fromLeft ? '10px' : 'calc(100% - 40px)';
+      el.style.bottom = '10px';
+      el.style.animationDelay = (Math.random()*0.6)+'s';
+      el.style.transform = `translateX(${fromLeft ? (Math.random()*80) : -(Math.random()*80)}px)`;
+      fxLayer.appendChild(el);
+    }
+    // auto clear
+    setTimeout(()=> fxLayer.innerHTML='', 2000);
+  }
+
+  /* Cute floating teddy emojis */
+  function spawnTeddies(){
+    const count = 16;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    for (let i=0;i<count;i++){
+      const s = document.createElement('span');
+      s.className='teddy';
+      s.textContent='🧸';
+      const size = 28 + Math.random()*26;
+      s.style.fontSize = size+'px';
+      s.style.left = (Math.random()*vw)+'px';
+      s.style.top = (Math.random()*vh)+'px';
+      s.style.animationDelay = (Math.random()*6)+'s';
+      s.style.opacity = 0.18 + Math.random()*0.22;
+      teddies.appendChild(s);
+    }
+  }
+
+  /* Rain generator for sad scene */
+  let rainTimer;
+  function makeItRain(){
+    clearRain();
+    rainTimer = setInterval(()=>{
+      const drop = document.createElement('div');
+      drop.className='drop';
+      const x = Math.random()*window.innerWidth;
+      drop.style.left = x+'px';
+      drop.style.animationDuration = (0.8 + Math.random()*0.8)+'s';
+      rainLayer.appendChild(drop);
+      // cleanup
+      setTimeout(()=> drop.remove(), 2500);
+    }, 50);
+  }
+  function clearRain(){
+    clearInterval(rainTimer);
+    rainLayer.innerHTML='';
+  }
+
+  // wire up first screen
+  document.addEventListener('DOMContentLoaded', ()=>{
+    spawnTeddies();
+    sceneStart();
+  });
+</script>
+</body>
+</html>
